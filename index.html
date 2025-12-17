@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tədris Təcrübəsi Təqdimatı - TechCore</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* RƏNG PALİTRASI - GÖY TONLAR */
+            --primary: #00cec9;  /* Parlaq firuzəyi */
+            --secondary: #dfe6e9; /* Açıq boz */
+            --accent: #74b9ff;    /* Açıq mavi */
+            --bg: #0f2027;        /* Çox tünd fon */
+            --text: #ecf0f1;      /* Əsas mətn rəngi */
+            
+            /* Slayd arxa fonu üçün Qradiyent */
+            --slide-bg: linear-gradient(135deg, #0f0c29, #302b63, #24243e); 
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* === LOGO & HEADER === */
+        .university-logo {
+            position: fixed;
+            top: 20px;
+            left: 25px;
+            z-index: 1000;
+            width: 80px;
+            height: auto;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+        }
+
+        .slide-number {
+            position: fixed;
+            bottom: 20px;
+            right: 25px;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.5);
+            z-index: 1000;
+        }
+
+        /* === SLIDE CONTAINER === */
+        .presentation-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+            background: var(--slide-bg);
+            padding: 40px 100px;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+            z-index: 10;
+        }
+
+        .slide.prev {
+            transform: translateX(-100%);
+            opacity: 0;
+        }
+
+        /* === CONTENT STYLES === */
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 20px;
+            text-align: center;
+            line-height: 1.2;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            color: var(--secondary);
+            margin-bottom: 40px;
+            position: relative;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 2px;
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            color: #bdc3c7;
+            max-width: 800px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* === GRID LAYOUT === */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px; /* Aralığı artırdım */
+            align-items: center;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        /* === TEAM SLIDE STYLES (YENİ) === */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .team-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .team-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            border-color: var(--primary);
+        }
+
+        .team-card.mentor {
+            border-color: #f1c40f; /* Qızılı rəng rəhbər üçün */
+            background: rgba(241, 196, 15, 0.05);
+        }
+
+        .team-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--accent);
+        }
+        
+        .team-card.mentor .team-icon {
+            color: #f1c40f;
+        }
+
+        .team-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+
+        .team-role {
+            font-size: 0.95rem;
+            color: var(--primary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .team-desc {
+            font-size: 0.85rem;
+            color: #b2bec3;
+            line-height: 1.4;
+        }
+
+        /* === SƏLİQƏLİ MƏTN SİYAHISI (YENİLƏNDİ) === */
+        .text-content {
+            text-align: left;
+        }
+
+        .problem-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 20px;
+        }
+
+        .problem-list li {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05); /* Yüngül fon */
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #ff7675; /* Qırmızı xətt */
+            transition: transform 0.3s;
+        }
+
+        .problem-list li:hover {
+            transform: translateX(10px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .problem-list li i {
+            color: #ff7675; /* Qırmızı rəng səhvlər üçün */
+            font-size: 1.4rem;
+            min-width: 25px; /* İkonların bir xətdə durması üçün */
+        }
+
+        .tech-list li {
+            /* Digər siyahılar üçün stil */
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .tech-list li i {
+            color: var(--accent);
+        }
+
+
+        .image-content img {
+            width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s;
+        }
+
+        .image-content img:hover {
+            transform: scale(1.02);
+        }
+
+        /* === TIMELINE === */
+        .timeline-container {
+            width: 100%;
+            max-width: 1000px;
+            height: 60vh;
+            overflow-y: auto;
+            padding: 20px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary) transparent;
+        }
+
+        .timeline-item {
+            display: flex;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .timeline-week {
+            min-width: 100px;
+            font-weight: bold;
+            color: var(--primary);
+            font-family: 'Roboto Mono', monospace;
+            padding-top: 5px;
+            border-right: 3px solid rgba(255, 255, 255, 0.2);
+            padding-right: 20px;
+            text-align: right;
+        }
+
+        .timeline-content {
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .timeline-content::before {
+            content: '';
+            position: absolute;
+            left: -8.5px;
+            top: 10px;
+            width: 14px;
+            height: 14px;
+            background: var(--accent);
+            border-radius: 50%;
+            border: 2px solid #2d3436;
+        }
+
+        .timeline-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: var(--secondary);
+        }
+
+        .timeline-desc {
+            font-size: 0.95rem;
+            color: #b2bec3;
+        }
+
+        /* === INFO BOX === */
+        .info-box {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 15px;
+            border-left: 5px solid var(--primary);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            text-align: left;
+            margin-top: 40px;
+            display: inline-block;
+            min-width: 400px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+            gap: 40px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 8px;
+        }
+        
+        .info-row:last-child { border-bottom: none; }
+
+        .label { font-weight: 600; color: #dfe6e9; }
+        .value { font-weight: 700; color: var(--primary); }
+
+        /* === SIGNATURE STYLE (SON SLAYD) === */
+        .signature-box {
+            margin-top: 50px;
+            padding: 20px 40px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.05);
+            text-align: center;
+        }
+        
+        .signature-name {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+        
+        .signature-project {
+            font-size: 1.2rem;
+            color: #b2bec3;
+            letter-spacing: 1px;
+        }
+
+        /* === CONTROLS === */
+        .controls {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 1001;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            cursor: pointer;
+            color: #fff;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .btn:hover {
+            background: var(--primary);
+            color: #000;
+        }
+
+        /* === TECH BADGES === */
+        .tech-badges {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .badge {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .badge.firebase { color: #ffcb2b; }
+        .badge.js { color: #f7df1e; }
+        .badge.html { color: #e34f26; }
+        .badge.css { color: #264de4; }
+
+        /* Code Snippet */
+        .code-snippet {
+            font-family: 'Roboto Mono', monospace;
+            background: #1e1e1e;
+            color: #abb2bf;
+            padding: 20px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            text-align: left;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            border: 1px solid #333;
+            max-width: 100%;
+        }
+
+        .keyword { color: #c678dd; }
+        .string { color: #98c379; }
+        .function { color: #61afef; }
+
+    </style>
+</head>
+<body>
+
+    <img src="logo.png" class="university-logo" alt="Logo">
+
+    <div class="presentation-container" id="presentation">
+
+        <div class="slide active">
+            <h1 style="color: #dfe6e9; font-size: 1.5rem; text-transform: uppercase; letter-spacing: 2px;">Tədris Təcrübəsi Hesabatı</h1>
+            <h1 style="font-size: 4rem; color: var(--primary); margin-top: 10px;">TechCore</h1>
+            <p style="font-size: 1.5rem; color: #b2bec3;">İnventar İdarəetmə Sistemi</p>
+            
+            <div class="info-box">
+                <div class="info-row">
+                    <span class="label">Tələbə:</span>
+                    <span class="value">Yusif Həsənli</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Müəllim:</span>
+                    <span class="value">Zahir Əvəzli</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Fakültə:</span>
+                    <span class="value">Mühəndislik</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Tarix:</span>
+                    <span class="value">16 Dekabr, 2025</span>
+                </div>
+            </div>
+
+            <div class="tech-badges">
+                <span class="badge html"><i class="fab fa-html5"></i> HTML5</span>
+                <span class="badge css"><i class="fab fa-css3-alt"></i> CSS3</span>
+                <span class="badge js"><i class="fab fa-js"></i> JavaScript</span>
+                <span class="badge firebase"><i class="fas fa-fire"></i> Firebase</span>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>Komandamız</h2>
+            <div class="team-grid">
+                <div class="team-card mentor">
+                    <div class="team-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+                    <div class="team-name">Zahir Əvəzli</div>
+                    <span class="team-role">Layihə Rəhbəri</span>
+                    <p class="team-desc">İT Mütəxəssisi</p>
+                </div>
+
+                <div class="team-card">
+                    <div class="team-icon"><i class="fas fa-laptop-code"></i></div>
+                    <div class="team-name">Yusif Həsənli</div>
+                    <span class="team-role">Frontend & Backend</span>
+                    <p class="team-desc">Kompüter Mühəndisliyi<br>2-ci kurs tələbəsi</p>
+                </div>
+
+                <div class="team-card">
+                    <div class="team-icon"><i class="fas fa-user-shield"></i></div>
+                    <div class="team-name">Nurlan Nəzərov</div>
+                    <span class="team-role">Security & Database</span>
+                    <p class="team-desc">Kompüter Mühəndisliyi<br>2-ci kurs tələbəsi</p>
+                </div>
+
+                <div class="team-card">
+                    <div class="team-icon"><i class="fas fa-server"></i></div>
+                    <div class="team-name">Məhəmmədəli Məmmədli</div>
+                    <span class="team-role">Server Infrastructure</span>
+                    <p class="team-desc">Kompüter Mühəndisliyi<br>2-ci kurs tələbəsi</p>
+                </div>
+
+                <div class="team-card">
+                    <div class="team-icon"><i class="fas fa-paint-brush"></i></div>
+                    <div class="team-name">Aysu Babalı</div>
+                    <span class="team-role">UI/UX Dizayn</span>
+                    <p class="team-desc">Kompüter Mühəndisliyi<br>2-ci kurs tələbəsi</p>
+                </div>
+
+                <div class="team-card">
+                    <div class="team-icon"><i class="fas fa-bug"></i></div>
+                    <div class="team-name">Sara Məmmədova</div>
+                    <span class="team-role">Tester</span>
+                    <p class="team-desc">Kompüter Mühəndisliyi<br>2-ci kurs tələbəsi</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>Layihənin Məqsədi</h2>
+            <div class="content-grid">
+                <div class="text-content">
+                    <p style="text-align: left; margin-bottom: 25px;">Müəssisələrdə IT avadanlıqlarının izlənməsi çox vaxt kağız üzərində aparılır. Bu isə aşağıdakı problemlərə yol açır:</p>
+                    
+                    <ul class="problem-list">
+                        <li>
+                            <i class="fas fa-times-circle"></i> 
+                            <span>Məlumat itkisi və qeydiyyat xətaları</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-times-circle"></i> 
+                            <span>Avadanlığın yerini tapmaqda çətinlik</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-times-circle"></i> 
+                            <span>Hesabatlılığın zəif olması</span>
+                        </li>
+                    </ul>
+
+                    <p style="margin-top: 30px; border-left: 3px solid var(--primary); padding-left: 15px; color: #dfe6e9;">
+                        <strong>Həll Yolu: TechCore</strong> - Bulud əsaslı, QR kod dəstəkli, real-vaxt rejimində işləyən vahid idarəetmə sistemi.
+                    </p>
+                </div>
+                <div class="image-content">
+                    <img src="image1.png" alt="Dashboard Preview">
+                    <p style="text-align: center; font-size: 0.9rem; margin-top: 10px; color: #b2bec3;">İstifadəçi Paneli (Dashboard)</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>Frontend Arxitekturası</h2>
+            <div class="content-grid">
+                <div class="image-content">
+                    <img src="image2.png" alt="Frontend Code Logic">
+                </div>
+                <div class="text-content">
+                    <h3>İstifadəçi İnterfeysi (UI)</h3>
+                    <p style="text-align: left;">Sistem tək səhifəli tətbiq (SPA) məntiqi ilə işləyir, lakin təhlükəsizlik üçün səhifələr ayrılıb:</p>
+                    <ul class="tech-list" style="list-style: none; margin-top: 20px;">
+                        <li><i class="fas fa-code"></i> <strong>index.html:</strong> Giriş (Login) və Qeydiyyat.</li>
+                        <li><i class="fas fa-user"></i> <strong>dashboard.html:</strong> İşçilər üçün (Yalnız baxış).</li>
+                        <li><i class="fas fa-user-shield"></i> <strong>admin.html:</strong> İdarəçilər üçün (Tam nəzarət).</li>
+                    </ul>
+                    
+                    <div class="code-snippet" style="margin-top: 20px;">
+                        <span class="keyword">const</span> urlParams = <span class="keyword">new</span> URLSearchParams(window.location.search);<br>
+                        <span class="keyword">const</span> viewId = urlParams.get(<span class="string">'viewId'</span>);<br>
+                        <span class="comment">// QR koddan gələn istifadəçini yönləndirmə</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>Backend və Admin Paneli</h2>
+            <div class="content-grid">
+                <div class="text-content">
+                    <h3>Firebase Ekosistemi</h3>
+                    <ul class="tech-list" style="list-style: none; margin-top: 20px;">
+                        <li><i class="fas fa-database"></i> <strong>Firestore:</strong> Real-vaxt verilənlər bazası (NoSQL).</li>
+                        <li><i class="fas fa-users-cog"></i> <strong>Authentication:</strong> Email/Şifrə ilə təhlükəsiz giriş.</li>
+                        <li><i class="fas fa-cloud-upload-alt"></i> <strong>Storage:</strong> Avadanlıq şəkillərinin saxlanması.</li>
+                    </ul>
+                    <h3 style="margin-top: 30px;">Admin Funksionallığı</h3>
+                    <ul class="tech-list" style="list-style: none; margin-top: 10px;">
+                        <li><i class="fas fa-check"></i> İşçilərin rollarının idarəsi (Admin/User).</li>
+                        <li><i class="fas fa-check"></i> QR Kod generatoru (qrcode.js).</li>
+                        <li><i class="fas fa-check"></i> Avadanlıqların təyin edilməsi.</li>
+                    </ul>
+                </div>
+                <div class="image-content">
+                    <img src="image3.png" alt="Admin Panel Logic">
+                    <p style="text-align: center; font-size: 0.9rem; margin-top: 10px; color: #b2bec3;">Admin İdarəetmə Paneli</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>Texniki Üstünlüklər</h2>
+            <div class="content-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+                <div style="text-align: center;">
+                    <i class="fas fa-qrcode" style="font-size: 4rem; color: #fff; margin-bottom: 20px;"></i>
+                    <h3>QR Kod İnteqrasiyası</h3>
+                    <p style="font-size: 1rem;">Hər avadanlıq üçün unikal QR kod yaradılır. Kod skan edildikdə birbaşa sistemdəki məlumat kartı açılır.</p>
+                </div>
+                <div style="text-align: center;">
+                    <i class="fas fa-language" style="font-size: 4rem; color: var(--primary); margin-bottom: 20px;"></i>
+                    <h3>Multi-Dil Dəstəyi</h3>
+                    <p style="font-size: 1rem;"><code>i18n.js</code> faylı vasitəsilə sistem Azərbaycan, İngilis və Rus dillərini dəstəkləyir (localStorage yaddaşı ilə).</p>
+                </div>
+                <div style="text-align: center;">
+                    <i class="fas fa-sync-alt" style="font-size: 4rem; color: var(--accent); margin-bottom: 20px;"></i>
+                    <h3>Real-Vaxt Yenilənmə</h3>
+                    <p style="font-size: 1rem;">Səhifəni yeniləməyə ehtiyac yoxdur. Bir istifadəçi dəyişiklik edən kimi digərləri dərhal görür (Snapshot listener).</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>Həftəlik Hesabat (1-12 Həftə)</h2>
+            <div class="timeline-container">
+                <div class="timeline-item">
+                    <div class="timeline-week">Həftə 1-2</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">Planlaşdırma və Analiz</div>
+                        <div class="timeline-desc">Mövzunun seçilməsi, rəqiblərin analizi və Texniki Tapşırığın (TŞ) hazırlanması.</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-week">Həftə 3</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">Dizayn (UI/UX)</div>
+                        <div class="timeline-desc">İstifadəçi interfeysinin skeyçlərinin çəkilməsi və rəng palitrasının seçilməsi (Figma).</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-week">Həftə 4-5</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">Frontend Kodlanması</div>
+                        <div class="timeline-desc">HTML skeletinin qurulması (index, admin, dashboard) və CSS ilə vizuallaşdırma.</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-week">Həftə 6</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">JavaScript Məntiqi</div>
+                        <div class="timeline-desc">DOM manipulyasiyası, modalların açılıb-bağlanması funksiyaları.</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-week">Həftə 7-8</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">Firebase İnteqrasiyası</div>
+                        <div class="timeline-desc">Layihənin Firebase-ə qoşulması. Authentication (Giriş/Qeydiyyat) sisteminin yazılması.</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-week">Həftə 9</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">Verilənlər Bazası (CRUD)</div>
+                        <div class="timeline-desc">Firestore üzərində avadanlıq əlavə etmək, silmək və redaktə etmək funksiyaları.</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-week">Həftə 10</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">Qabaqcıl Xüsusiyyətlər</div>
+                        <div class="timeline-desc">QR kod generatorunun (qrcode.js) inteqrasiyası və şifrə bərpası funksiyası.</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-week">Həftə 11</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">Lokalizasiya (i18n)</div>
+                        <div class="timeline-desc">3 dilli dəstək sisteminin (AZ/EN/RU) tətbiqi və tərcümələrin yazılması.</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-week">Həftə 12</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">Test və Yekunlaşdırma</div>
+                        <div class="timeline-desc">Sistemin işinin yoxlanılması, xətaların (bug) aradan qaldırılması və təqdimatın hazırlanması.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>Nəticə və Gələcək Planlar</h2>
+            <div class="content-grid">
+                <div class="text-content">
+                    <h3 style="color: var(--primary); margin-bottom: 20px;"><i class="fas fa-check-circle"></i> Əldə Olunan Nəticələr</h3>
+                    <ul class="problem-list" style="margin-top: 0;">
+                        <li style="border-left-color: #00cec9;">
+                            <i class="fas fa-file-invoice" style="color: #00cec9;"></i>
+                            <div>
+                                <strong>Rəqəmsallaşma:</strong><br>
+                                <span style="font-size: 0.9rem; color: #b2bec3;">Kağız idarəetməsindən tam imtina.</span>
+                            </div>
+                        </li>
+                        <li style="border-left-color: #00cec9;">
+                            <i class="fas fa-bolt" style="color: #00cec9;"></i>
+                            <div>
+                                <strong>Sürət:</strong><br>
+                                <span style="font-size: 0.9rem; color: #b2bec3;">Axtarış vaxtının 90% azaldılması.</span>
+                            </div>
+                        </li>
+                        <li style="border-left-color: #00cec9;">
+                            <i class="fas fa-qrcode" style="color: #00cec9;"></i>
+                            <div>
+                                <strong>Dəqiqlik:</strong><br>
+                                <span style="font-size: 0.9rem; color: #b2bec3;">QR Kod ilə inventar yoxlamasının asanlaşması.</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="text-content">
+                    <h3 style="color: var(--accent); margin-bottom: 20px;"><i class="fas fa-rocket"></i> Gələcək İnkişaf Planları</h3>
+                    <ul class="problem-list" style="margin-top: 0;">
+                         <li style="border-left-color: var(--accent);">
+                            <i class="fas fa-brain" style="color: var(--accent);"></i>
+                            <div>
+                                <strong>AI İnteqrasiyası:</strong><br>
+                                <span style="font-size: 0.9rem; color: #b2bec3;">Avadanlığın köhnəlmə ehtimalını hesablayan proqnoz sistemi.</span>
+                            </div>
+                        </li>
+                        <li style="border-left-color: var(--accent);">
+                            <i class="fas fa-mobile-alt" style="color: var(--accent);"></i>
+                            <div>
+                                <strong>Mobil Tətbiq:</strong><br>
+                                <span style="font-size: 0.9rem; color: #b2bec3;">React Native ilə iOS/Android versiyası.</span>
+                            </div>
+                        </li>
+                        <li style="border-left-color: var(--accent);">
+                            <i class="fas fa-plug" style="color: var(--accent);"></i>
+                            <div>
+                                <strong>API:</strong><br>
+                                <span style="font-size: 0.9rem; color: #b2bec3;">Digər HR sistemləri ilə inteqrasiya.</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1 style="font-size: 5rem; text-shadow: 0 0 20px rgba(116, 185, 255, 0.5);">Təşəkkürlər!</h1>
+            <p>Diqqətiniz üçün minnətdaram.</p>
+            
+            <div class="signature-box">
+                <div class="signature-name">Yusif Həsənli</div>
+                <div class="signature-project">TechCore Project</div>
+            </div>
+        </div>
+
+        <div class="slide-number">Slide <span id="currentSlide">1</span> / <span id="totalSlides">9</span></div>
+    </div>
+
+    <div class="controls">
+        <button class="btn" onclick="prevSlide()"><i class="fas fa-arrow-left"></i></button>
+        <button class="btn" onclick="nextSlide()"><i class="fas fa-arrow-right"></i></button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const slideNumberDisplay = document.getElementById('currentSlide');
+        const totalSlidesDisplay = document.getElementById('totalSlides');
+
+        totalSlidesDisplay.innerText = totalSlides;
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'prev');
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                } else if (index < currentSlide) {
+                    slide.classList.add('prev');
+                }
+            });
+            slideNumberDisplay.innerText = currentSlide + 1;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                prevSlide();
+            }
+        });
+    </script>
+</body>
+</html>
